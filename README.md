@@ -41,7 +41,7 @@ Instead of forcing players to download custom mods or destroying server tick rat
 ### Build from Source
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/jahaziel127g/animateit
 cd pulgin
 ./gradlew build
 # JAR output: build/libs/animateit-1.0.0.jar
