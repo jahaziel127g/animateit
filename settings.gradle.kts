@@ -1,1 +1,1 @@
-rootProject.name = "pulgin"
+rootProject.name = "animateit"
