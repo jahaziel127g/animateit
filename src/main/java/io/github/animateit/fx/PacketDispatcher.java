@@ -17,12 +17,26 @@ import java.util.List;
 
 public class PacketDispatcher {
 
-    private final ProtocolManager protocolManager;
+    private ProtocolManager protocolManager;
     private int maxViewDistance;
+    private boolean initialized;
 
     public PacketDispatcher() {
-        this.protocolManager = ProtocolLibrary.getProtocolManager();
+        this.protocolManager = null;
         this.maxViewDistance = 64;
+        this.initialized = false;
+    }
+
+    public void init() {
+        if (initialized) return;
+        try {
+            if (Bukkit.getPluginManager().getPlugin("ProtocolLib") != null) {
+                this.protocolManager = ProtocolLibrary.getProtocolManager();
+            }
+        } catch (NoClassDefFoundError | Exception e) {
+            this.protocolManager = null;
+        }
+        this.initialized = true;
     }
 
     public void setMaxViewDistance(int blocks) {

@@ -61,6 +61,11 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
         weaponOrbit = new WeaponOrbit();
         packetDispatcher = new PacketDispatcher();
 
+        protocolLibAvailable = checkProtocolLib();
+        if (protocolLibAvailable) {
+            packetDispatcher.init();
+        }
+
         loadConfig();
 
         getServer().getPluginManager().registerEvents(new WeaponListener(comboManager), this);
