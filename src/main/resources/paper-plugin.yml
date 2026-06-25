@@ -1,0 +1,6 @@
+name: AnimateIt
+version: '${version}'
+main: io.github.animateit.AnimateItPlugin
+api-version: '1.21'
+description: 'A high-performance 3D particle rendering engine for custom weapons'
+softdepend: [ProtocolLib]
