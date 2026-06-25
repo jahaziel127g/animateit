@@ -1,5 +1,6 @@
-package io.github.animateit.core;
+package io.github.animateit.combat;
 
+import io.github.animateit.weapons.WeaponType;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -25,6 +26,7 @@ public class PlayerWeaponState {
     private double smoothYaw;
     private double smoothPitch;
     private final double[] velocity = new double[3];
+    private long regionId;
 
     public PlayerWeaponState(UUID playerId) {
         this.playerId = playerId;
@@ -44,6 +46,7 @@ public class PlayerWeaponState {
         this.pitch = 0.0;
         this.smoothYaw = 0.0;
         this.smoothPitch = 0.0;
+        this.regionId = -1L;
     }
 
     public UUID getPlayerId() { return playerId; }
@@ -68,7 +71,6 @@ public class PlayerWeaponState {
     }
 
     public double getAngleDeg() { return angleDeg; }
-
     public double getPreviousAngleDeg() { return previousAngleDeg; }
 
     public void tick(double overrideSpeed) {
@@ -78,7 +80,9 @@ public class PlayerWeaponState {
 
         previousAngleDeg = angleDeg;
 
-        double speed = (overrideSpeed > 0) ? overrideSpeed : (activeWeapon != null ? activeWeapon.getOrbit().speed() : 1.0);
+        double speed = (overrideSpeed > 0)
+            ? overrideSpeed
+            : (activeWeapon != null ? activeWeapon.getOrbit().speed() : 1.0);
         angleDeg = ((angleDeg + speed * deltaSec * 60.0) % 360.0 + 360.0) % 360.0;
 
         if (swinging) {
@@ -105,17 +109,14 @@ public class PlayerWeaponState {
     }
 
     public double[] getVelocity() { return velocity; }
-
     public double getSmoothYaw() { return smoothYaw; }
     public double getSmoothPitch() { return smoothPitch; }
 
     public Location getLastRenderLocation() { return lastRenderLocation; }
-
     public void setLastRenderLocation(Location loc) {
         this.lastRenderLocation = loc;
         this.lastRenderNanos = System.nanoTime();
     }
-
     public long getLastRenderNanos() { return lastRenderNanos; }
 
     public boolean isRendering() { return rendering; }
@@ -123,7 +124,6 @@ public class PlayerWeaponState {
     public void setSprinting(boolean sprinting) { this.sprinting = sprinting; }
 
     public boolean isSwinging() { return swinging; }
-
     public void triggerSwing() {
         long now = System.nanoTime();
         if (now - lastSwingNanos < 200_000_000L) {
@@ -139,6 +139,9 @@ public class PlayerWeaponState {
     public int getComboCount() { return comboCount; }
     public double getSwingProgress() { return swingProgress; }
 
+    public long getRegionId() { return regionId; }
+    public void setRegionId(long regionId) { this.regionId = regionId; }
+
     public void reset() {
         activeWeapon = null;
         angleDeg = 0.0;
@@ -148,6 +151,7 @@ public class PlayerWeaponState {
         swingProgress = 0.0;
         comboCount = 0;
         lastRenderLocation = null;
+        regionId = -1L;
     }
 
     private static double lerpAngle(double from, double to, double t) {

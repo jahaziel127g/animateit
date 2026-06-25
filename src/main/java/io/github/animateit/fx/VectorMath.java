@@ -1,4 +1,4 @@
-package io.github.animateit.engine;
+package io.github.animateit.fx;
 
 public final class VectorMath {
 
@@ -18,14 +18,6 @@ public final class VectorMath {
 
     public static double toDegrees(double radians) {
         return radians * RAD_TO_DEG;
-    }
-
-    public static double sin(double angleDeg) {
-        return Math.sin(toRadians(angleDeg));
-    }
-
-    public static double cos(double angleDeg) {
-        return Math.cos(toRadians(angleDeg));
     }
 
     public static double[] rotateAroundY(double x, double y, double z, double angleDeg) {
@@ -49,7 +41,8 @@ public final class VectorMath {
         return new double[]{x * cosA - y * sinA, x * sinA + y * cosA, z};
     }
 
-    public static double[] rotateArbitrary(double x, double y, double z, double ax, double ay, double az, double angleDeg) {
+    public static double[] rotateArbitrary(double x, double y, double z,
+                                            double ax, double ay, double az, double angleDeg) {
         double len = Math.sqrt(ax * ax + ay * ay + az * az);
         if (len < 1e-10) return new double[]{x, y, z};
         ax /= len; ay /= len; az /= len;
@@ -60,10 +53,11 @@ public final class VectorMath {
         double crossX = y * az - z * ay;
         double crossY = z * ax - x * az;
         double crossZ = x * ay - y * ax;
-        double nx = x * cosA + crossX * sinA + ax * dot * (1.0 - cosA);
-        double ny = y * cosA + crossY * sinA + ay * dot * (1.0 - cosA);
-        double nz = z * cosA + crossZ * sinA + az * dot * (1.0 - cosA);
-        return new double[]{nx, ny, nz};
+        return new double[]{
+            x * cosA + crossX * sinA + ax * dot * (1.0 - cosA),
+            y * cosA + crossY * sinA + ay * dot * (1.0 - cosA),
+            z * cosA + crossZ * sinA + az * dot * (1.0 - cosA)
+        };
     }
 
     public static double[] sphericalToCartesian(double radius, double thetaDeg, double phiDeg) {
@@ -98,7 +92,8 @@ public final class VectorMath {
         };
     }
 
-    public static double[] lerp(double x1, double y1, double z1, double x2, double y2, double z2, double t) {
+    public static double[] lerp(double x1, double y1, double z1,
+                                 double x2, double y2, double z2, double t) {
         return new double[]{
             x1 + (x2 - x1) * t,
             y1 + (y2 - y1) * t,
@@ -106,7 +101,8 @@ public final class VectorMath {
         };
     }
 
-    public static double distance3D(double x1, double y1, double z1, double x2, double y2, double z2) {
+    public static double distance3D(double x1, double y1, double z1,
+                                     double x2, double y2, double z2) {
         double dx = x2 - x1;
         double dy = y2 - y1;
         double dz = z2 - z1;
@@ -119,7 +115,8 @@ public final class VectorMath {
         return new double[]{x / len, y / len, z / len};
     }
 
-    public static double[] cross(double ax, double ay, double az, double bx, double by, double bz) {
+    public static double[] cross(double ax, double ay, double az,
+                                  double bx, double by, double bz) {
         return new double[]{
             ay * bz - az * by,
             az * bx - ax * bz,
@@ -127,7 +124,8 @@ public final class VectorMath {
         };
     }
 
-    public static double dot(double ax, double ay, double az, double bx, double by, double bz) {
+    public static double dot(double ax, double ay, double az,
+                              double bx, double by, double bz) {
         return ax * bx + ay * by + az * bz;
     }
 
@@ -171,8 +169,7 @@ public final class VectorMath {
         return lerpDouble(
             lerpDouble(lerpDouble(a, b, u), lerpDouble(c, d, u), v),
             lerpDouble(lerpDouble(e, f, u), lerpDouble(g, h, u), v),
-            w
-        );
+            w);
     }
 
     private static double fade(double t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }

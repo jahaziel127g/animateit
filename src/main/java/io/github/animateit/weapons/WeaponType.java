@@ -1,4 +1,4 @@
-package io.github.animateit.core;
+package io.github.animateit.weapons;
 
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -16,124 +16,68 @@ import java.util.List;
 public enum WeaponType {
 
     NEBULA_BLADE(
-        "nebula_blade",
-        "Nebula Blade",
-        Material.NETHERITE_SWORD,
+        "nebula_blade", "Nebula Blade", Material.NETHERITE_SWORD,
         ChatColor.LIGHT_PURPLE + "\u2726 Nebula Blade \u2726",
-        "Forged from collapsing star matter",
-        1,
+        "Forged from collapsing star matter", 1,
         new OrbitParams(0.8, 3.0, 20, 3, 0.0, 1.0),
-        new ParticleStyle(
-            ParticleStyle.Shape.SPIRAL_HELIX,
-            new float[]{200f / 255f, 50f / 255f, 255f / 255f},
-            new float[]{140f / 255f, 20f / 255f, 200f / 255f},
-            1.2f, 2.0, 0.15
-        ),
-        500L,
-        new double[]{0.0, 1.0, 0.0}
-    ),
+        new ParticleStyle(ParticleStyle.Shape.SPIRAL_HELIX,
+            new float[]{200f/255f, 50f/255f, 255f/255f},
+            new float[]{140f/255f, 20f/255f, 200f/255f}, 1.2f, 2.0, 0.15),
+        500L, new double[]{0.0, 1.0, 0.0}),
     SOLAR_SCYTHE(
-        "solar_scythe",
-        "Solar Scythe",
-        Material.NETHERITE_HOE,
+        "solar_scythe", "Solar Scythe", Material.NETHERITE_HOE,
         ChatColor.GOLD + "\u2600 Solar Scythe \u2600",
-        "Harvests the light of dying suns",
-        2,
+        "Harvests the light of dying suns", 2,
         new OrbitParams(1.2, 4.5, 16, 2, 45.0, 0.8),
-        new ParticleStyle(
-            ParticleStyle.Shape.FLAME_ORBIT,
-            new float[]{255f / 255f, 165f / 255f, 0f / 255f},
-            new float[]{255f / 255f, 80f / 255f, 0f / 255f},
-            1.5f, 3.0, 0.25
-        ),
-        600L,
-        new double[]{0.0, 1.2, 0.0}
-    ),
+        new ParticleStyle(ParticleStyle.Shape.FLAME_ORBIT,
+            new float[]{255f/255f, 165f/255f, 0f/255f},
+            new float[]{255f/255f, 80f/255f, 0f/255f}, 1.5f, 3.0, 0.25),
+        600L, new double[]{0.0, 1.2, 0.0}),
     FROSTFANG(
-        "frostfang",
-        "Frostfang",
-        Material.DIAMOND_SWORD,
+        "frostfang", "Frostfang", Material.DIAMOND_SWORD,
         ChatColor.AQUA + "\u2744 Frostfang \u2744",
-        "Teeth of the eternal glacier",
-        3,
+        "Teeth of the eternal glacier", 3,
         new OrbitParams(0.6, 2.5, 24, 4, -30.0, 1.2),
-        new ParticleStyle(
-            ParticleStyle.Shape.ICE_SHARD_RING,
-            new float[]{100f / 255f, 200f / 255f, 255f / 255f},
-            new float[]{180f / 255f, 230f / 255f, 255f / 255f},
-            1.0f, 1.5, 0.10
-        ),
-        450L,
-        new double[]{0.0, 0.9, 0.0}
-    ),
+        new ParticleStyle(ParticleStyle.Shape.ICE_SHARD_RING,
+            new float[]{100f/255f, 200f/255f, 255f/255f},
+            new float[]{180f/255f, 230f/255f, 255f/255f}, 1.0f, 1.5, 0.10),
+        450L, new double[]{0.0, 0.9, 0.0}),
     VOID_REAPER(
-        "void_reaper",
-        "Void Reaper",
-        Material.WITHER_SKELETON_SKULL,
+        "void_reaper", "Void Reaper", Material.WITHER_SKELETON_SKULL,
         ChatColor.DARK_PURPLE + "\u2620 Void Reaper \u2620",
-        "Tears the fabric between dimensions",
-        4,
+        "Tears the fabric between dimensions", 4,
         new OrbitParams(1.0, 5.0, 22, 5, 60.0, 0.6),
-        new ParticleStyle(
-            ParticleStyle.Shape.VOID_VORTEX,
-            new float[]{80f / 255f, 0f / 255f, 120f / 255f},
-            new float[]{30f / 255f, 0f / 255f, 60f / 255f},
-            1.4f, 4.0, 0.20
-        ),
-        800L,
-        new double[]{0.0, 1.5, 0.0}
-    ),
+        new ParticleStyle(ParticleStyle.Shape.VOID_VORTEX,
+            new float[]{80f/255f, 0f/255f, 120f/255f},
+            new float[]{30f/255f, 0f/255f, 60f/255f}, 1.4f, 4.0, 0.20),
+        800L, new double[]{0.0, 1.5, 0.0}),
     THUNDERSTRIKE(
-        "thunderstrike",
-        "Thunderstrike",
-        Material.TRIDENT,
+        "thunderstrike", "Thunderstrike", Material.TRIDENT,
         ChatColor.YELLOW + "\u26A1 Thunderstrike \u26A1",
-        "Captured essence of a superstorm",
-        5,
+        "Captured essence of a superstorm", 5,
         new OrbitParams(1.5, 3.5, 14, 2, 0.0, 2.0),
-        new ParticleStyle(
-            ParticleStyle.Shape.LIGHTNING_ARC,
-            new float[]{255f / 255f, 255f / 255f, 50f / 255f},
-            new float[]{200f / 255f, 200f / 255f, 255f / 255f},
-            1.3f, 5.0, 0.30
-        ),
-        350L,
-        new double[]{0.0, 0.8, 0.0}
-    ),
+        new ParticleStyle(ParticleStyle.Shape.LIGHTNING_ARC,
+            new float[]{255f/255f, 255f/255f, 50f/255f},
+            new float[]{200f/255f, 200f/255f, 255f/255f}, 1.3f, 5.0, 0.30),
+        350L, new double[]{0.0, 0.8, 0.0}),
     CRYSTAL_SPEAR(
-        "crystal_spear",
-        "Crystal Spear",
-        Material.END_CRYSTAL,
+        "crystal_spear", "Crystal Spear", Material.END_CRYSTAL,
         ChatColor.WHITE + "\u25C7 Crystal Spear \u25C7",
-        "A shard of the End itself",
-        6,
+        "A shard of the End itself", 6,
         new OrbitParams(0.9, 4.0, 18, 3, 90.0, 1.0),
-        new ParticleStyle(
-            ParticleStyle.Shape.PRISM_SPHERE,
-            new float[]{220f / 255f, 220f / 255f, 255f / 255f},
-            new float[]{180f / 255f, 180f / 255f, 220f / 255f},
-            1.1f, 2.5, 0.12
-        ),
-        550L,
-        new double[]{0.0, 1.1, 0.0}
-    ),
+        new ParticleStyle(ParticleStyle.Shape.PRISM_SPHERE,
+            new float[]{220f/255f, 220f/255f, 255f/255f},
+            new float[]{180f/255f, 180f/255f, 220f/255f}, 1.1f, 2.5, 0.12),
+        550L, new double[]{0.0, 1.1, 0.0}),
     SHADOW_SICKLE(
-        "shadow_sickle",
-        "Shadow Sickle",
-        Material.IRON_HOE,
+        "shadow_sickle", "Shadow Sickle", Material.IRON_HOE,
         ChatColor.DARK_GRAY + "\u3111 Shadow Sickle \u3111",
-        "Cuts through the boundary of light",
-        7,
+        "Cuts through the boundary of light", 7,
         new OrbitParams(0.7, 3.8, 16, 3, -45.0, 0.9),
-        new ParticleStyle(
-            ParticleStyle.Shape.SHADOW_WAVE,
-            new float[]{30f / 255f, 30f / 255f, 30f / 255f},
-            new float[]{60f / 255f, 0f / 255f, 80f / 255f},
-            1.6f, 3.5, 0.18
-        ),
-        400L,
-        new double[]{0.0, 1.0, 0.0}
-    );
+        new ParticleStyle(ParticleStyle.Shape.SHADOW_WAVE,
+            new float[]{30f/255f, 30f/255f, 30f/255f},
+            new float[]{60f/255f, 0f/255f, 80f/255f}, 1.6f, 3.5, 0.18),
+        400L, new double[]{0.0, 1.0, 0.0});
 
     private final String id;
     private final String name;
@@ -190,53 +134,30 @@ public enum WeaponType {
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             meta.getPersistentDataContainer().set(
                 new NamespacedKey(plugin, "weapon_type"),
-                PersistentDataType.STRING,
-                id
-            );
+                PersistentDataType.STRING, id);
             item.setItemMeta(meta);
         }
         return item;
     }
 
     public static WeaponType fromSlot(int slot) {
-        for (WeaponType w : values()) {
-            if (w.slot == slot) return w;
-        }
+        for (WeaponType w : values()) if (w.slot == slot) return w;
         return null;
     }
 
     public static WeaponType fromId(String id) {
-        for (WeaponType w : values()) {
-            if (w.id.equals(id)) return w;
-        }
+        for (WeaponType w : values()) if (w.id.equals(id)) return w;
         return null;
     }
 
-    public record OrbitParams(
-        double speed,
-        double radius,
-        int density,
-        int rings,
-        double tiltDeg,
-        double verticalAmplitude
-    ) {}
+    public record OrbitParams(double speed, double radius, int density, int rings,
+                               double tiltDeg, double verticalAmplitude) {}
 
-    public record ParticleStyle(
-        Shape shape,
-        float[] primaryColor,
-        float[] secondaryColor,
-        float dustSize,
-        double spread,
-        double flutter
-    ) {
+    public record ParticleStyle(Shape shape, float[] primaryColor, float[] secondaryColor,
+                                 float dustSize, double spread, double flutter) {
         public enum Shape {
-            SPIRAL_HELIX,
-            FLAME_ORBIT,
-            ICE_SHARD_RING,
-            VOID_VORTEX,
-            LIGHTNING_ARC,
-            PRISM_SPHERE,
-            SHADOW_WAVE
+            SPIRAL_HELIX, FLAME_ORBIT, ICE_SHARD_RING, VOID_VORTEX,
+            LIGHTNING_ARC, PRISM_SPHERE, SHADOW_WAVE
         }
     }
 }

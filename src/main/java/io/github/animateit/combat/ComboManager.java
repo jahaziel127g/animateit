@@ -1,19 +1,18 @@
-package io.github.animateit.core;
+package io.github.animateit.combat;
 
-import org.bukkit.Bukkit;
+import io.github.animateit.weapons.WeaponType;
 import org.bukkit.entity.Player;
 
-import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class WeaponManager {
+public class ComboManager {
 
     private final Map<UUID, PlayerWeaponState> playerStates;
     private int maxRenderDistance;
 
-    public WeaponManager() {
+    public ComboManager() {
         this.playerStates = new ConcurrentHashMap<>();
         this.maxRenderDistance = 64;
     }
@@ -50,29 +49,14 @@ public class WeaponManager {
         for (PlayerWeaponState state : playerStates.values()) {
             if (!state.isRendering() || state.getActiveWeapon() == null) continue;
             state.tick(state.getActiveWeapon().getOrbit().speed());
-            Player player = Bukkit.getPlayer(state.getPlayerId());
-            if (player != null && player.isOnline()) {
-                state.updateLookDirection(player.getLocation().getYaw(), player.getLocation().getPitch());
-                state.updateVelocity(player.getVelocity().getX(), player.getVelocity().getY(), player.getVelocity().getZ());
-            }
         }
     }
 
-    public Iterator<PlayerWeaponState> getActiveRenderers() {
+    public java.util.Iterator<PlayerWeaponState> getActiveRenderers() {
         return playerStates.values().stream()
             .filter(PlayerWeaponState::isRendering)
             .filter(s -> s.getActiveWeapon() != null)
             .iterator();
-    }
-
-    public int getViewerCount(Player owner) {
-        PlayerWeaponState state = getState(owner);
-        if (!state.isRendering()) return 0;
-        return (int) Bukkit.getOnlinePlayers().stream()
-            .filter(p -> !p.getUniqueId().equals(owner.getUniqueId()))
-            .filter(p -> p.getWorld().equals(owner.getWorld()))
-            .filter(p -> p.getLocation().distanceSquared(owner.getLocation()) <= (double) maxRenderDistance * maxRenderDistance)
-            .count();
     }
 
     public void removePlayer(Player player) {
@@ -81,9 +65,8 @@ public class WeaponManager {
     }
 
     public void cleanupStale() {
-        long now = System.currentTimeMillis();
         playerStates.entrySet().removeIf(entry -> {
-            Player p = Bukkit.getPlayer(entry.getKey());
+            Player p = org.bukkit.Bukkit.getPlayer(entry.getKey());
             if (p == null || !p.isOnline()) {
                 entry.getValue().reset();
                 return true;

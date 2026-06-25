@@ -1,15 +1,17 @@
 package io.github.animateit;
 
-import io.github.animateit.core.WeaponManager;
-import io.github.animateit.core.WeaponType;
-import io.github.animateit.core.PlayerWeaponState;
-import io.github.animateit.engine.ParticleRenderer;
-import io.github.animateit.engine.WeaponOrbit;
-import io.github.animateit.listener.WeaponListener;
-import io.github.animateit.network.PacketDispatcher;
+import io.github.animateit.combat.ComboManager;
+import io.github.animateit.combat.PlayerWeaponState;
+import io.github.animateit.combat.WeaponListener;
+import io.github.animateit.fx.PacketDispatcher;
+import io.github.animateit.fx.ParticleRenderer;
+import io.github.animateit.weapons.WeaponManager;
+import io.github.animateit.weapons.WeaponOrbit;
+import io.github.animateit.weapons.WeaponType;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle.DustOptions;
+import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -21,19 +23,20 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
-import java.util.logging.Level;
 
 public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabCompleter {
 
+    private ComboManager comboManager;
     private WeaponManager weaponManager;
     private ParticleRenderer particleRenderer;
     private WeaponOrbit weaponOrbit;
     private PacketDispatcher packetDispatcher;
-    private BukkitTask renderTask;
     private BukkitTask cleanupTask;
 
     private boolean protocolLibAvailable;
+    private boolean foliaAvailable;
     private int tickCount;
     private long totalTicks;
 
@@ -50,7 +53,9 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
         totalTicks = 0;
 
         protocolLibAvailable = checkProtocolLib();
+        foliaAvailable = checkFolia();
 
+        comboManager = new ComboManager();
         weaponManager = new WeaponManager();
         particleRenderer = new ParticleRenderer();
         weaponOrbit = new WeaponOrbit();
@@ -58,7 +63,7 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
 
         loadConfig();
 
-        getServer().getPluginManager().registerEvents(new WeaponListener(weaponManager), this);
+        getServer().getPluginManager().registerEvents(new WeaponListener(comboManager), this);
 
         if (getCommand("animateit") != null) {
             getCommand("animateit").setExecutor(this);
@@ -70,14 +75,15 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
 
         long elapsed = (System.nanoTime() - startTime) / 1_000_000;
         getLogger().info(String.format(
-            "AnimateIt v%s enabled in %dms | 7 weapons loaded | ProtocolLib: %s | Render loop: %d ticks",
-            getDescription().getVersion(), elapsed, protocolLibAvailable ? "ACTIVE" : "ABSENT", getRenderInterval()
+            "AnimateIt v%s enabled in %dms | 7 weapons | ProtocolLib: %s | Folia: %s",
+            getDescription().getVersion(), elapsed,
+            protocolLibAvailable ? "ACTIVE" : "ABSENT",
+            foliaAvailable ? "READY" : "LEGACY"
         ));
     }
 
     @Override
     public void onDisable() {
-        if (renderTask != null) renderTask.cancel();
         if (cleanupTask != null) cleanupTask.cancel();
         getLogger().info("AnimateIt disabled. Total ticks served: " + totalTicks);
     }
@@ -91,7 +97,7 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
     private void loadConfig() {
         int renderDistance = getConfig().getInt("engine.max-render-distance", 64);
         int viewDistance = getConfig().getInt("engine.max-view-distance", 64);
-        weaponManager.setMaxRenderDistance(renderDistance);
+        comboManager.setMaxRenderDistance(renderDistance);
         packetDispatcher.setMaxViewDistance(viewDistance);
     }
 
@@ -105,22 +111,42 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
         }
     }
 
+    private boolean checkFolia() {
+        try {
+            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
     private int getRenderInterval() {
         return getConfig().getInt("engine.render-interval-ticks", 1);
     }
 
     private void startRenderLoop() {
         int interval = getRenderInterval();
-        renderTask = new BukkitRunnable() {
+
+        if (foliaAvailable) {
+            startFoliaRenderLoop(interval);
+        } else {
+            startLegacyRenderLoop(interval);
+        }
+    }
+
+    private void startFoliaRenderLoop(int interval) {
+        new BukkitRunnable() {
             @Override
             public void run() {
                 tickCount++;
                 totalTicks++;
-                weaponManager.tickAll();
+                comboManager.tickAll();
 
-                var active = weaponManager.getActiveRenderers();
+                Iterator<PlayerWeaponState> active = weaponManager.getActiveRenderers();
                 while (active.hasNext()) {
                     PlayerWeaponState state = active.next();
+                    if (!state.isRendering() || state.getActiveWeapon() == null) continue;
+
                     WeaponType weapon = state.getActiveWeapon();
                     Player owner = Bukkit.getPlayer(state.getPlayerId());
                     if (owner == null || !owner.isOnline()) continue;
@@ -128,47 +154,80 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
                     Location center = owner.getLocation().add(
                         weapon.getEyeOffset()[0],
                         weapon.getEyeOffset()[1],
-                        weapon.getEyeOffset()[2]
-                    );
+                        weapon.getEyeOffset()[2]);
                     state.setLastRenderLocation(center);
 
-                    List<WeaponOrbit.OrbitPoint> points = weaponOrbit.calculatePoints(center, state, weapon);
-                    DustOptions dust = particleRenderer.toDustOptions(
-                        weapon.getParticle().primaryColor()[0],
-                        weapon.getParticle().primaryColor()[1],
-                        weapon.getParticle().primaryColor()[2],
-                        weapon.getParticle().dustSize()
+                    long regionId = getRegionId(owner);
+                    state.setRegionId(regionId);
+
+                    World world = owner.getWorld();
+                    long chunkX = owner.getLocation().getBlockX() >> 4;
+                    long chunkZ = owner.getLocation().getBlockZ() >> 4;
+
+                    AnimateItPlugin plugin = AnimateItPlugin.this;
+                    owner.getScheduler().run(
+                        plugin,
+                        t -> renderFrame(owner, center, weapon, state),
+                        null
                     );
-
-                    if (protocolLibAvailable) {
-                        packetDispatcher.renderOrbitToOwner(owner, points, dust);
-                        packetDispatcher.renderOrbitToNearby(owner, points, dust, 16.0);
-                    } else {
-                        renderViaBukkit(owner, points, weapon);
-                    }
-                }
-
-                if (tickCount % 200 == 0) {
-                    int activeCount = weaponManager.getActiveCount();
-                    int density = weaponManager.getTotalParticleDensity();
-                    if (activeCount > 0) {
-                        getLogger().fine(String.format(
-                            "Tick %d | Active renderers: %d | Total particles/tick: %d",
-                            totalTicks, activeCount, density
-                        ));
-                    }
                 }
             }
         }.runTaskTimer(this, 0L, interval);
     }
 
-    private void startCleanupLoop() {
-        cleanupTask = new BukkitRunnable() {
+    private void startLegacyRenderLoop(int interval) {
+        new BukkitRunnable() {
             @Override
             public void run() {
-                weaponManager.cleanupStale();
+                tickCount++;
+                totalTicks++;
+                comboManager.tickAll();
+
+                Iterator<PlayerWeaponState> active = weaponManager.getActiveRenderers();
+                while (active.hasNext()) {
+                    PlayerWeaponState state = active.next();
+                    if (!state.isRendering() || state.getActiveWeapon() == null) continue;
+
+                    WeaponType weapon = state.getActiveWeapon();
+                    Player owner = Bukkit.getPlayer(state.getPlayerId());
+                    if (owner == null || !owner.isOnline()) continue;
+
+                    Location center = owner.getLocation().add(
+                        weapon.getEyeOffset()[0],
+                        weapon.getEyeOffset()[1],
+                        weapon.getEyeOffset()[2]);
+                    state.setLastRenderLocation(center);
+
+                    renderFrame(owner, center, weapon, state);
+                }
             }
-        }.runTaskTimer(this, 600L, 600L);
+        }.runTaskTimer(this, 0L, interval);
+    }
+
+    private void renderFrame(Player owner, Location center, WeaponType weapon, PlayerWeaponState state) {
+        List<WeaponOrbit.OrbitPoint> points = weaponOrbit.calculatePoints(center, state, weapon);
+        DustOptions dust = particleRenderer.toDustOptions(
+            weapon.getParticle().primaryColor()[0],
+            weapon.getParticle().primaryColor()[1],
+            weapon.getParticle().primaryColor()[2],
+            weapon.getParticle().dustSize());
+
+        if (protocolLibAvailable) {
+            packetDispatcher.renderOrbitToOwner(owner, points, dust);
+            packetDispatcher.renderOrbitToNearby(owner, points, dust, 16.0);
+        } else {
+            renderViaBukkit(owner, points, weapon);
+        }
+
+        if (tickCount % 200 == 0) {
+            int activeCount = weaponManager.getActiveCount();
+            int density = weaponManager.getTotalParticleDensity();
+            if (activeCount > 0) {
+                getLogger().fine(String.format(
+                    "Tick %d | Active: %d | Particles/tick: %d",
+                    totalTicks, activeCount, density));
+            }
+        }
     }
 
     private void renderViaBukkit(Player owner, List<WeaponOrbit.OrbitPoint> points, WeaponType weapon) {
@@ -179,12 +238,32 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
         }
     }
 
+    private void startCleanupLoop() {
+        cleanupTask = new BukkitRunnable() {
+            @Override
+            public void run() {
+                comboManager.cleanupStale();
+                weaponManager.cleanupStale();
+            }
+        }.runTaskTimer(this, 600L, 600L);
+    }
+
+    private long getRegionId(Player player) {
+        try {
+            return player.getLocation().getBlockX() >> 5
+                 + ((long)(player.getLocation().getBlockZ() >> 5) << 32);
+        } catch (Exception e) {
+            return 0L;
+        }
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
             sender.sendMessage("§7§l[AnimateIt] §r§7v" + getDescription().getVersion());
             sender.sendMessage("§7Active renderers: §f" + weaponManager.getActiveCount());
             sender.sendMessage("§7ProtocolLib: §f" + (protocolLibAvailable ? "§aACTIVE" : "§cABSENT"));
+            sender.sendMessage("§7Folia: §f" + (foliaAvailable ? "§aREADY" : "§cLEGACY"));
             sender.sendMessage("§7Render interval: §f" + getRenderInterval() + " ticks");
             sender.sendMessage("§7/animateit give <player> <weapon> §8- §7Give a weapon");
             sender.sendMessage("§7/animateit reload §8- §7Reload configuration");

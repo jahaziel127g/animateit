@@ -1,10 +1,12 @@
-package io.github.animateit.engine;
+package io.github.animateit.fx;
 
+import io.github.animateit.weapons.WeaponOrbit;
+import io.github.animateit.weapons.WeaponType;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.World;
 import org.bukkit.Particle.DustOptions;
+import org.bukkit.World;
 
 import java.util.List;
 
@@ -63,7 +65,7 @@ public class ParticleRenderer {
     }
 
     public void renderSecondary(World world, WeaponOrbit.OrbitPoint point,
-                                 io.github.animateit.core.WeaponType.ParticleStyle.Shape shape) {
+                                 WeaponType.ParticleStyle.Shape shape) {
         Location loc = new Location(world, point.x(), point.y(), point.z());
         switch (shape) {
             case FLAME_ORBIT -> renderFlame(world, loc, 1, 0.05);

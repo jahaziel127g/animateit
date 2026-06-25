@@ -1,10 +1,10 @@
-package io.github.animateit.network;
+package io.github.animateit.fx;
 
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
-import io.github.animateit.engine.WeaponOrbit;
+import io.github.animateit.weapons.WeaponOrbit;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
