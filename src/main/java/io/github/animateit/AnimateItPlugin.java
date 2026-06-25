@@ -69,11 +69,7 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
         loadConfig();
 
         getServer().getPluginManager().registerEvents(new WeaponListener(comboManager), this);
-
-        if (getCommand("animateit") != null) {
-            getCommand("animateit").setExecutor(this);
-            getCommand("animateit").setTabCompleter(this);
-        }
+        registerCommand();
 
         startRenderLoop();
         startCleanupLoop();
@@ -104,6 +100,33 @@ public class AnimateItPlugin extends JavaPlugin implements CommandExecutor, TabC
         int viewDistance = getConfig().getInt("engine.max-view-distance", 64);
         comboManager.setMaxRenderDistance(renderDistance);
         packetDispatcher.setMaxViewDistance(viewDistance);
+    }
+
+    private void registerCommand() {
+        try {
+            org.bukkit.command.PluginCommand cmd = getServer().getPluginCommand("animateit");
+            if (cmd != null) {
+                cmd.setExecutor(this);
+                cmd.setTabCompleter(this);
+                return;
+            }
+        } catch (Exception ignored) {}
+
+        getServer().getCommandMap().register(
+            getName().toLowerCase(),
+            "animateit",
+            new org.bukkit.command.Command("animateit", "AnimateIt plugin commands", "/animateit [give|reload]", java.util.Collections.emptyList()) {
+                @Override
+                public boolean execute(org.bukkit.command.CommandSender sender, String label, String[] args) {
+                    return onCommand(sender, this, label, args);
+                }
+
+                @Override
+                public java.util.List<String> tabComplete(org.bukkit.command.CommandSender sender, String alias, String[] args) {
+                    return onTabComplete(sender, this, alias, args);
+                }
+            }
+        );
     }
 
     private boolean checkProtocolLib() {
