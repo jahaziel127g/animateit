@@ -1,0 +1,15 @@
+# ============================================================
+#  AnimateIt Configuration
+#  A high-performance 3D particle rendering engine
+# ============================================================
+
+engine:
+  # How often the render loop fires (in server ticks).
+  # 1 = every tick (50ms), 2 = every other tick, etc.
+  render-interval-ticks: 1
+
+  # Maximum distance (blocks) from weapon owner to still render particles
+  max-render-distance: 64
+
+  # Maximum distance (blocks) from weapon owner to send packets to viewers
+  max-view-distance: 64

@@ -2,5 +2,22 @@ name: AnimateIt
 version: '${version}'
 main: io.github.animateit.AnimateItPlugin
 api-version: '1.21'
-description: 'A high-performance 3D particle rendering engine for custom weapons'
+description: '${description}'
 softdepend: [ProtocolLib]
+
+commands:
+  animateit:
+    description: AnimateIt plugin commands
+    usage: /<command> [give|reload]
+    permission: animateit.use
+
+permissions:
+  animateit.use:
+    description: Allows using /animateit
+    default: true
+  animateit.give:
+    description: Allows giving weapons
+    default: op
+  animateit.admin:
+    description: Admin commands (reload)
+    default: op

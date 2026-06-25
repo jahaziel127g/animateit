@@ -1,31 +1,30 @@
 package io.github.animateit.engine;
 
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
-import org.bukkit.Color;
 import org.bukkit.Particle.DustOptions;
+
+import java.util.List;
 
 public class ParticleRenderer {
 
-    private static final DustOptions DUST_NEBULA = new DustOptions(Color.fromRGB(200, 50, 255), 1.2f);
-    private static final DustOptions DUST_SOLAR = new DustOptions(Color.fromRGB(255, 165, 0), 1.5f);
-    private static final DustOptions DUST_FROST = new DustOptions(Color.fromRGB(100, 200, 255), 1.0f);
-    private static final DustOptions DUST_VOID = new DustOptions(Color.fromRGB(80, 0, 120), 1.4f);
-    private static final DustOptions DUST_THUNDER = new DustOptions(Color.fromRGB(255, 255, 50), 1.3f);
-    private static final DustOptions DUST_CRYSTAL = new DustOptions(Color.fromRGB(220, 220, 255), 1.1f);
-    private static final DustOptions DUST_SHADOW = new DustOptions(Color.fromRGB(30, 30, 30), 1.6f);
-
-    public void renderDust(World world, Location loc, DustOptions dust, int count) {
+    public void renderDust(World world, Location loc, float r, float g, float b, float size, int count) {
+        DustOptions dust = new DustOptions(Color.fromRGB(
+            (int) (Math.max(0, Math.min(1, r)) * 255),
+            (int) (Math.max(0, Math.min(1, g)) * 255),
+            (int) (Math.max(0, Math.min(1, b)) * 255)
+        ), Math.max(0.5f, Math.min(4.0f, size)));
         world.spawnParticle(Particle.DUST, loc, count, 0, 0, 0, 0, dust);
     }
 
-    public void renderFlame(World world, Location loc, int count, double offsetX, double offsetY, double offsetZ) {
-        world.spawnParticle(Particle.FLAME, loc, count, offsetX, offsetY, offsetZ, 0.01);
+    public void renderFlame(World world, Location loc, int count, double spread) {
+        world.spawnParticle(Particle.FLAME, loc, count, spread, spread, spread, 0.01);
     }
 
-    public void renderSoulFire(World world, Location loc, int count, double offsetX, double offsetY, double offsetZ) {
-        world.spawnParticle(Particle.SOUL_FIRE_FLAME, loc, count, offsetX, offsetY, offsetZ, 0.01);
+    public void renderSoulFire(World world, Location loc, int count, double spread) {
+        world.spawnParticle(Particle.SOUL_FIRE_FLAME, loc, count, spread, spread, spread, 0.01);
     }
 
     public void renderCrit(World world, Location loc, int count) {
@@ -36,8 +35,8 @@ public class ParticleRenderer {
         world.spawnParticle(Particle.ENCHANT, loc, count, 0.2, 0.1, 0.2, 0.5);
     }
 
-    public void renderSmoke(World world, Location loc, int count) {
-        world.spawnParticle(Particle.SMOKE, loc, count, 0.02, 0.02, 0.02, 0.01);
+    public void renderSmoke(World world, Location loc, int count, double spread) {
+        world.spawnParticle(Particle.SMOKE, loc, count, spread, spread, spread, 0.01);
     }
 
     public void renderPortal(World world, Location loc, int count) {
@@ -48,19 +47,40 @@ public class ParticleRenderer {
         world.spawnParticle(Particle.END_ROD, loc, count, 0.02, 0.02, 0.02, 0.01);
     }
 
-    public void renderSpell(World world, Location loc, int count) {
+    public void renderWitch(World world, Location loc, int count) {
         world.spawnParticle(Particle.WITCH, loc, count, 0.1, 0.1, 0.1, 0.02);
     }
 
-    public DustOptions getDustForWeapon(io.github.animateit.core.WeaponType.ParticleType type) {
-        return switch (type) {
-            case SPIRAL_HELIX -> DUST_NEBULA;
-            case FLAME_ORBIT -> DUST_SOLAR;
-            case ICE_SHARD_RING -> DUST_FROST;
-            case VOID_VORTEX -> DUST_VOID;
-            case LIGHTNING_ARC -> DUST_THUNDER;
-            case PRISM_SPHERE -> DUST_CRYSTAL;
-            case SHADOW_WAVE -> DUST_SHADOW;
-        };
+    public void renderSoul(World world, Location loc, int count) {
+        world.spawnParticle(Particle.SOUL, loc, count, 0.05, 0.1, 0.05, 0.02);
+    }
+
+    public void renderDustOrbitPoints(World world, List<WeaponOrbit.OrbitPoint> points) {
+        for (WeaponOrbit.OrbitPoint point : points) {
+            Location loc = new Location(world, point.x(), point.y(), point.z());
+            renderDust(loc.getWorld(), loc, point.r(), point.g(), point.b(), point.size(), 2);
+        }
+    }
+
+    public void renderSecondary(World world, WeaponOrbit.OrbitPoint point,
+                                 io.github.animateit.core.WeaponType.ParticleStyle.Shape shape) {
+        Location loc = new Location(world, point.x(), point.y(), point.z());
+        switch (shape) {
+            case FLAME_ORBIT -> renderFlame(world, loc, 1, 0.05);
+            case VOID_VORTEX -> renderPortal(world, loc, 1);
+            case LIGHTNING_ARC -> renderCrit(world, loc, 2);
+            case PRISM_SPHERE -> renderEndRod(world, loc, 1);
+            case SHADOW_WAVE -> renderSmoke(world, loc, 1, 0.03);
+            case SPIRAL_HELIX -> renderEnchant(world, loc, 1);
+            case ICE_SHARD_RING -> renderSoulFire(world, loc, 1, 0.02);
+        }
+    }
+
+    public DustOptions toDustOptions(float r, float g, float b, float size) {
+        return new DustOptions(Color.fromRGB(
+            (int) (Math.max(0, Math.min(1, r)) * 255),
+            (int) (Math.max(0, Math.min(1, g)) * 255),
+            (int) (Math.max(0, Math.min(1, b)) * 255)
+        ), Math.max(0.5f, Math.min(4.0f, size)));
     }
 }
